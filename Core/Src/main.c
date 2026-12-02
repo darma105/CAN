@@ -129,6 +129,12 @@ int main(void)
   MX_CAN_Init();
   /* USER CODE BEGIN 2 */
 	FilterStatus = CAN_Init();
+	TxHeader.DLC = 8;
+		TxHeader.ExtId = 0x00;
+		TxHeader.StdId = 0xFF;
+		TxHeader.IDE = CAN_ID_STD;
+		TxHeader.RTR = CAN_RTR_DATA;
+		TxHeader.TransmitGlobalTime = DISABLE;
 
 
   /* USER CODE END 2 */
@@ -149,11 +155,11 @@ int main(void)
 		}else {
 			HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
 		}
-//		if (HAL_CAN_AddTxMessage(&hcan, &TxHeader, PESANKU, &TxMailbox) == HAL_OK){
-//			HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
-//		} else {
-//			HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
-//		}
+		if (HAL_CAN_AddTxMessage(&hcan, &TxHeader, PESANKU, &TxMailbox) == HAL_OK){
+			HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
+		} else {
+			HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+		}
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -272,6 +278,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan) {
 	CAN_RxHeaderTypeDef rx_header;
 	if (HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &rx_header, rx_buf) == HAL_OK) {
 		counter++;
+		HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
 	}
 }
 /* USER CODE END 4 */
